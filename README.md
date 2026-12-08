@@ -9,7 +9,7 @@ adds what makes it feel like a native app.
 ## Install (Fedora)
 
 ```sh
-sudo dnf copr enable omarmaarouf18/whatstauri
+sudo dnf copr enable omarmaarouf/whatstauri
 sudo dnf install whatstauri
 ```
 

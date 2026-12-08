@@ -25,7 +25,7 @@ command -v git >/dev/null      || need+=(git)
 if ((${#need[@]})); then sudo dnf install -y "${need[@]}"; fi
 
 # A half-enabled COPR repo makes every dnf command fail; drop it until the package exists.
-sudo dnf copr remove -y omarmaarouf18/whatstauri >/dev/null 2>&1 || true
+sudo dnf copr remove -y omarmaarouf/whatstauri >/dev/null 2>&1 || true
 
 # ---------------------------------------------------------------- logins
 say "GitHub login"

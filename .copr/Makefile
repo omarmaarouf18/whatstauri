@@ -10,6 +10,7 @@ NAME    := whatstauri
 srpm:
 	dnf -y install --setopt=install_weak_deps=False git cargo rpm-build tar gzip
 	git config --global --add safe.directory '*'
+	mkdir -p $(outdir)
 	cd $(TOP) && \
 	VERSION=$$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1) && \
 	RELEASE=$$(git rev-list --count HEAD).g$$(git rev-parse --short HEAD) && \
