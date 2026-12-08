@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=WhatsTauri
+GenericName=WhatsApp Client
+Comment=WhatsApp, light and native-feeling
+Exec=whatstauri
+Icon=io.github.omarmaarouf18.WhatsTauri
+Terminal=false
+Categories=Network;InstantMessaging;Chat;
+Keywords=whatsapp;chat;messages;calls;واتساب;
+StartupNotify=true
+StartupWMClass=io.github.omarmaarouf18.WhatsTauri

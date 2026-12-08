@@ -1,0 +1,72 @@
+name: CI
+
+# Tests and builds every push to main on Fedora. A commit that passes moves to the stable
+# branch (fast-forward); COPR builds the package from there, so a broken push never
+# reaches `dnf upgrade`.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  # Set once by tools/publish.sh; without it CI still tests, it just doesn't ask COPR to build.
+  COPR_CONFIG: ${{ secrets.COPR_CONFIG }}
+
+jobs:
+  test:
+    name: Test and build (Fedora 45)
+    runs-on: ubuntu-latest
+    container:
+      image: fedora:45
+    steps:
+      - name: Install dependencies
+        run: >
+          dnf install -y --setopt=install_weak_deps=False
+          git rust cargo gcc webkit2gtk4.1-devel nodejs bash make rpm-build tar gzip
+          desktop-file-utils libappstream-glib
+
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Scripts parse
+        run: |
+          sh -n install.sh
+          bash -n tools/publish.sh
+          node --check inject/layout.js
+          node --check inject/inspect.js
+
+      - name: Desktop entry and metainfo
+        run: |
+          desktop-file-validate data/io.github.omarmaarouf18.WhatsTauri.desktop
+          appstream-util validate-relax --nonet data/io.github.omarmaarouf18.WhatsTauri.metainfo.xml
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Build (release)
+        run: cargo build --release --locked
+
+      - name: Source RPM (what COPR builds)
+        run: make -f .copr/Makefile srpm outdir="$PWD/srpm"
+
+      - name: Mark as stable
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git push origin "HEAD:refs/heads/stable"
+
+      - name: Build the package on COPR
+        if: env.COPR_CONFIG != ''
+        run: |
+          dnf install -y --setopt=install_weak_deps=False copr-cli
+          mkdir -p ~/.config
+          printf '%s\n' "$COPR_CONFIG" > ~/.config/copr
+          copr-cli build-package whatstauri --name whatstauri --nowait

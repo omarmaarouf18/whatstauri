@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.omarmaarouf18.WhatsTauri</id>
+  <name>WhatsTauri</name>
+  <summary>WhatsApp, light and native-feeling</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="io.github.omarmaarouf18">
+    <name>Omar Maarouf</name>
+  </developer>
+  <description>
+    <p>
+      The official WhatsApp Web in a WebKitGTK window, without Chromium. Chats, status,
+      channels and calls work as they do in the browser, and the app adds what a desktop
+      app needs: system notifications, a tray icon with unread count, file drag and drop,
+      spell checking, and a layout that fits any window size.
+    </p>
+    <p>Not affiliated with WhatsApp or Meta.</p>
+  </description>
+  <launchable type="desktop-id">io.github.omarmaarouf18.WhatsTauri.desktop</launchable>
+  <url type="homepage">https://github.com/omarmaarouf18/whatstauri</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-08"/>
+  </releases>
+</component>

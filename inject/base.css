@@ -1,0 +1,70 @@
+/* WhatsTauri keeps WhatsApp's own look. This file only makes the layout fit whatever
+ * size Hyprland gives the window (with inject/layout.js) and adds the back button for
+ * one-pane mode, drawn to match WhatsApp's header icons.
+ *
+ * Every selector uses stable hooks only: ids (#app #side #main), tags (header) and the
+ * data-wt tags that inject/layout.js adds. Anything that stops matching just does nothing. */
+
+/* WhatsApp has a hard minimum width and scrolls sideways below it — remove that. */
+#app, #app > div, [data-wt="container"] { min-width: 0 !important; }
+[data-wt="side-col"], [data-wt="main-col"] { min-width: 0 !important; }
+
+/* Medium & wide: proportional sidebar instead of WhatsApp's fixed split. */
+html:not(.wt-narrow) [data-wt="side-col"] {
+  flex: 0 0 clamp(300px, 30%, 440px) !important;
+  max-width: none !important;
+}
+html:not(.wt-narrow) [data-wt="main-col"] { flex: 1 1 0 !important; max-width: none !important; }
+
+/* Wide / full screen: keep messages at a readable line length. */
+html.wt-wide #main [role="application"] > div {
+  max-width: 1100px;
+  margin-inline: auto;
+}
+
+/* Narrow (half/third of a screen, vertical monitor…): one pane at a time, like the phone. */
+html.wt-narrow [data-wt="container"] { display: flex !important; flex-direction: row !important; }
+html.wt-narrow [data-wt="side-col"] {
+  flex: 1 1 auto !important; width: 100% !important; max-width: none !important;
+}
+html.wt-narrow [data-wt="main-col"] { display: none !important; }
+
+html.wt-narrow.wt-chat-open:not(.wt-show-list) [data-wt="side-col"] { display: none !important; }
+html.wt-narrow.wt-chat-open:not(.wt-show-list) [data-wt="main-col"] {
+  display: flex !important; flex: 1 1 auto !important; width: 100% !important; max-width: none !important;
+}
+
+/* Side panels (contact info, search in chat) cover the window instead of squeezing it. */
+html.wt-narrow [data-wt="drawer"]:not(:empty) {
+  position: fixed !important; inset: 0 !important; z-index: 200 !important;
+  width: 100% !important; max-width: none !important;
+}
+
+/* Very narrow (< 480px): drop the left icon rail to give the chat every pixel. */
+@media (max-width: 479px) {
+  [data-wt="rail"] { display: none !important; }
+}
+
+/* Back button: a plain round icon button, like the ones in WhatsApp's chat header. */
+#wt-back {
+  display: none;
+  position: fixed; top: 12px; left: 8px; z-index: 300;
+  width: 40px; height: 40px; padding: 0;
+  border: 0; border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  opacity: 0.75;
+  cursor: pointer;
+  transition: background-color 150ms ease, opacity 150ms ease;
+}
+#wt-back svg { width: 24px; height: 24px; display: block; margin: auto; fill: currentColor; }
+#wt-back:hover { background-color: rgba(127, 127, 127, 0.15); opacity: 1; }
+#wt-back:focus-visible { outline: 2px solid rgba(127, 127, 127, 0.6); outline-offset: 0; }
+html.wt-narrow.wt-chat-open:not(.wt-show-list) #wt-back { display: block; }
+
+/* Make room for it at the start of the chat header (layout.js places it there). */
+html.wt-narrow.wt-chat-open:not(.wt-show-list) #main header { padding-left: 52px !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  #wt-back { transition: none; }
+}
